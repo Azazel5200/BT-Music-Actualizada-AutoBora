@@ -1,6 +1,10 @@
 name: Compilar diagnóstico Android
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.ci/build-request.txt'
 permissions:
   contents: read
 concurrency:
