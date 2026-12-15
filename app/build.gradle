@@ -6,8 +6,8 @@ android {
         applicationId 'io.github.azazel5200.autobora.diagnostic'
         minSdk 26
         targetSdk 33
-        versionCode 1
-        versionName '0.1-prealpha'
+        versionCode 2
+        versionName '0.2-prealpha'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
