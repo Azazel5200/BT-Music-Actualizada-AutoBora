@@ -12,7 +12,9 @@ Diagnóstico temporal de BC03: conexión Binder, estados A2DP/AVRCP/SPP, metadat
 
 Validado en el Bora (14/12/2026): compilación y lint exitosos, instalación, Android API 33, ABI armeabi-v7a/armeabi, BC03 1.3.9, Música BT 1.0. Servicio exportado y habilitado sin permiso declarado; conexión Binder establecida y descriptor `com.bt.BTFeature` confirmado sin root.
 
-0.2: códigos Binder y argumentos contrastados con las APK originales. Pendiente de compilación y prueba física. Mantener Música BT original activa y Poweramp reproduciendo; instalar diagnóstico, conectar, consultar estado/metadatos, probar controles y solicitudes de listas. La solicitud de carpetas puede devolver la lista actual por una limitación de BC03. Si Android rechaza la actualización por firma de depuración distinta, desinstalar únicamente el diagnóstico 0.1. Carátulas, letras, canal de datos y firma de actualización original aún pendientes.
+0.2: compilación y lint exitosos; instalación y prueba física confirmadas. Controles musicales y metadatos (título, artista, álbum, posición y duración) funcionan. A2DP=true, AVRCP=false y SPP=false reportados por BC03; el valor AVRCP no impide los controles probados. Las solicitudes de lista y carpetas no muestran respuestas en la captura. Posición/duración aparentemente en milisegundos; actualizaciones aproximadamente cada 3 segundos. Transferencia de APK mediante Bada/Quick Share confirmada por el usuario; no forma parte del reproductor.
+
+Siguiente fase: interfaz musical básica, validación de canal Bluetooth adicional para carátulas y carpetas, letras solo estacionado. Firma para actualizar Música BT original aún pendiente.
 
 ## Compilación y publicaciones
 - GitHub Actions bajo demanda: Run workflow o cambio explícito de `.ci/build-request.txt` en main. Agrupar cambios antes de compilar.
