@@ -7,14 +7,16 @@ Actualización de Música BT del Volkswagen Bora. Desarrolladores: Azazel5200 & 
 - Bluetooth sin Wi-Fi ni root.
 - Un único reproductor definitivo, conservando las funciones originales.
 
-## Estado actual: 0.3 Pre-Alpha
+## Estado actual: 0.3.1 Pre-Alpha
 Diagnóstico temporal de BC03: conexión Binder, estados A2DP/AVRCP/SPP, metadatos mediante eventos, controles de reproducción y solicitudes experimentales de lista y carpetas. Solo BC03 1.3.9; no modifica firmware.
 
 Validado en el Bora (14/12/2026): compilación y lint exitosos, instalación, Android API 33, ABI armeabi-v7a/armeabi, BC03 1.3.9, Música BT 1.0. Servicio exportado y habilitado sin permiso declarado; conexión Binder establecida y descriptor `com.bt.BTFeature` confirmado sin root.
 
 0.2: compilación y lint exitosos; instalación y prueba física confirmadas. Controles musicales y metadatos (título, artista, álbum, posición y duración) funcionan. A2DP=true, AVRCP=false y SPP=false reportados por BC03; el valor AVRCP no impide los controles probados. Las solicitudes de lista y carpetas no muestran respuestas en la captura. Posición/duración aparentemente en milisegundos; actualizaciones aproximadamente cada 3 segundos. Transferencia de APK mediante Bada/Quick Share confirmada por el usuario; no forma parte del reproductor.
 
-0.3: interfaz preliminar con metadatos, controles, progreso (milisegundos, interpolación limitada a 5 s) y conexión automática al abrir. En Diagnóstico: estados BC03, listas experimentales, adaptador estándar y prueba BLE GATT de lectura durante 120 s. Conceder permisos de dispositivos cercanos y pulsar de nuevo si se solicitan. Desde un explorador BLE del móvil buscar servicio 67d5d701-4b3f-4c96-8b81-41ed5719b031 y leer característica 67d5d702-4b3f-4c96-8b81-41ed5719b031; valor AUTOBORA-03-OK. No se cambia emparejamiento ni estado Bluetooth, ni se envían metadatos personales en BLE. Pendiente de compilación y prueba física. Si la firma debug impide actualizar, desinstalar solo el diagnóstico anterior.
+0.3: compilada; BC03, metadatos y cambios de canción confirmados. Android declara Bluetooth clásico y BLE; adaptador activo, publicidad múltiple no disponible. La apertura del servidor GATT devolvió null y el usuario reportó bloqueo al probar BLE. Listas/carpetas sin datos útiles.
+
+0.3.1: retira el servidor GATT del autoradio. Prueba de búsqueda BLE cliente de 12 s en hilo separado, sin emparejar ni modificar el estado del adaptador; registra recuento de anuncios y errores, no identidades. Reduce mensajes musicales repetitivos y consulta motivos de cierre propios si Android los conserva. Probar estacionado: Diagnóstico > Bluetooth Android; luego Buscar BLE (conceder permisos y repetir si corresponde). No requiere otra aplicación para probar detección general. Pendiente de compilación y validación física. Si falla la firma debug, desinstalar solo el diagnóstico anterior.
 
 Pendiente: canal de datos real para carátulas, letras y carpetas; firma para actualizar Música BT original. No se ha implementado conexión SPP nueva.
 
