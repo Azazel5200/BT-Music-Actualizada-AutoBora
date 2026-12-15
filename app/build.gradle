@@ -1,0 +1,16 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'io.github.azazel5200.autobora.diagnostic'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'io.github.azazel5200.autobora.diagnostic'
+        minSdk 26
+        targetSdk 33
+        versionCode 1
+        versionName '0.1-prealpha'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
