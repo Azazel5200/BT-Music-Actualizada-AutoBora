@@ -27,6 +27,7 @@ public final class MainActivity extends Activity {
     private long positionMs=-1, durationMs=-1, sampleAt;
     private final Handler ui = new Handler(Looper.getMainLooper());
     private BluetoothProbe probe;
+    private SppProbe spp;
     private final Runnable ticker = new Runnable() { public void run() { if(active) { drawProgress(); ui.postDelayed(this, 500); } } };
     private volatile IBinder remote;
     private boolean bound;
@@ -83,7 +84,7 @@ public final class MainActivity extends Activity {
         LinearLayout root=new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL);
         int p=dp(12); root.setPadding(p,p,p,p); root.setBackgroundColor(0xff121416); setContentView(root);
         LinearLayout top=new LinearLayout(this); top.setGravity(Gravity.CENTER_VERTICAL); root.addView(top);
-        TextView heading=text("Música BT  |  0.3.1",20,0xffeeeeee); heading.setTypeface(null,Typeface.BOLD);
+        TextView heading=text("Música BT  |  0.4",20,0xffeeeeee); heading.setTypeface(null,Typeface.BOLD);
         top.addView(heading,new LinearLayout.LayoutParams(0,-2,1));
         stateText=text("Desconectado",14,0xffb5b5b5); top.addView(stateText);
         button(top,"Conectar",this::connect); button(top,"Diagnóstico",this::toggleDiagnostics);
@@ -111,11 +112,13 @@ public final class MainActivity extends Activity {
         button(n,"Lista (prueba)",()->submit(b->{call(b,PLAYLIST,null,null,false);log("Lista solicitada; esperar eventos");})); button(n,"Carpetas (prueba)",()->submit(b->{call(b,FOLDERS,null,null,false);log("Carpetas solicitadas; BC03 puede devolver la misma lista");})); button(n,"Copiar",()->{ClipboardManager cm=(ClipboardManager)getSystemService(CLIPBOARD_SERVICE); if(cm!=null)cm.setPrimaryClip(ClipData.newPlainText("Diagnóstico",output.getText()));});
         LinearLayout b=new LinearLayout(this); diagnostics.addView(b);
         probe=new BluetoothProbe(this,this::log);
-        button(b,"Bluetooth Android",()->probe.inspect()); button(b,"Buscar BLE",()->probe.start()); button(b,"Detener BLE",()->probe.stop());
+        button(b,"Bluetooth Android",()->probe.inspect());
+        spp=new SppProbe(this,this::log);
+        button(b,"Escuchar SPP",()->spp.listen()); button(b,"Conectar SPP",()->spp.choose()); button(b,"Detener SPP",()->spp.stop());
         ScrollView scroll=new ScrollView(this); diagnostics.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
         output=text("",14,0xffdddddd); output.setTextIsSelectable(true); scroll.addView(output);
-        log("Usar estacionado. BLE es una prueba temporal, sin Wi-Fi ni datos personales. No cambia el firmware.");
-        inspect(); ui.post(ticker); connect();
+        log("Usar estacionado. SPP prueba PING/PONG entre dispositivos vinculados. Sin Wi-Fi ni cambios de firmware.");
+        inspect(); ui.post(ticker); if(compatible)connect();else toggleDiagnostics();
     }
     private int dp(int value){return (int)(value*getResources().getDisplayMetrics().density+0.5f);}
     private TextView text(String value,int size,int color){TextView t=new TextView(this);t.setText(value);t.setTextSize(size);t.setTextColor(color);return t;}
@@ -133,7 +136,7 @@ public final class MainActivity extends Activity {
     private String formatTime(long value){if(value<0)return "--:--";long sec=value/1000;return sec>=3600?String.format(Locale.ROOT,"%d:%02d:%02d",sec/3600,(sec/60)%60,sec%60):String.format(Locale.ROOT,"%d:%02d",sec/60,sec%60);}
     private void drawProgress(){if(progress==null)return;long p=displayPosition();progress.setProgress(p>=0&&durationMs>0?(int)Math.min(1000L,p*1000L/durationMs):0);timeText.setText(formatTime(p)+"  /  "+formatTime(durationMs));}
     private void setPlaying(boolean value){if(playing!=value){positionMs=displayPosition();sampleAt=SystemClock.elapsedRealtime();playing=value;}renderState();drawProgress();}
-    @Override public void onRequestPermissionsResult(int requestCode,String[] permissions,int[] results){super.onRequestPermissionsResult(requestCode,permissions,results);if(requestCode==BluetoothProbe.REQUEST)log("Permisos Bluetooth actualizados; pulsa de nuevo el botón de prueba.");}
+    @Override public void onRequestPermissionsResult(int requestCode,String[] permissions,int[] results){super.onRequestPermissionsResult(requestCode,permissions,results);if(requestCode==BluetoothProbe.REQUEST||requestCode==SppProbe.REQUEST)log("Permisos Bluetooth actualizados; pulsa de nuevo el botón de prueba.");}
     private void log(String s) { runOnUiThread(()->{ if(!active||output==null)return; if(output.length()>24000) output.setText(output.getText().subSequence(8000,output.length())); output.append(s+"\n"); }); }
     private void error(Exception e) { log("Error: "+e.getClass().getSimpleName()+": "+e.getMessage()); }
     private void inspect() {
@@ -173,5 +176,5 @@ public final class MainActivity extends Activity {
             runOnUiThread(()->{if(bound){unbindService(connection);bound=false;}log("Desvinculado");});
         });
     }
-    @Override protected void onDestroy(){active=false; ui.removeCallbacks(ticker); if(probe!=null)probe.close(); remote=null; worker.execute(()->{IBinder r=registered;registered=null;if(r!=null)try{call(r,UNREGISTER,null,callback,false);}catch(Exception ignored){} });if(bound){unbindService(connection);bound=false;}worker.shutdown();super.onDestroy();}
+    @Override protected void onDestroy(){active=false; ui.removeCallbacks(ticker); if(probe!=null)probe.close(); if(spp!=null)spp.close(); remote=null; worker.execute(()->{IBinder r=registered;registered=null;if(r!=null)try{call(r,UNREGISTER,null,callback,false);}catch(Exception ignored){} });if(bound){unbindService(connection);bound=false;}worker.shutdown();super.onDestroy();}
 }
