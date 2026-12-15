@@ -1,1 +1,1 @@
-0.3-prealpha | Interfaz musical y prueba BLE GATT
+0.3.1-prealpha | Corrección del bloqueo BLE y búsqueda cliente
