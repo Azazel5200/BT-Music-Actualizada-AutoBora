@@ -3,7 +3,7 @@
 Actualización de Música BT del Volkswagen Bora. Desarrolladores: Azazel5200 & Nexo.
 
 ## Objetivo
-- Carátulas, progreso, carpetas e integración con Poweramp; letras solo con el vehículo estacionado.
+- Control remoto de Poweramp: reflejar la canción actual y su carátula, navegar por carpetas, álbumes y listas, buscar y elegir una canción desde el autoradio. Letras solo con el vehículo estacionado.
 - Bluetooth sin Wi-Fi ni root.
 - Un único reproductor definitivo, conservando las funciones originales.
 
@@ -18,7 +18,7 @@ Validado en el Bora (14/12/2026): compilación y lint exitosos, instalación, An
 
 0.3.1: retira el servidor GATT del autoradio. Prueba de búsqueda BLE cliente de 12 s en hilo separado, sin emparejar ni modificar el estado del adaptador; registra recuento de anuncios y errores, no identidades. Reduce mensajes musicales repetitivos y consulta motivos de cierre propios si Android los conserva. Probar estacionado: Diagnóstico > Bluetooth Android; luego Buscar BLE (conceder permisos y repetir si corresponde). No requiere otra aplicación para probar detección general. Primera compilación rechazada por lint (permisos de ubicación heredados); corregida la declaración, pendiente de nueva compilación y validación física. Si falla la firma debug, desinstalar solo el diagnóstico anterior.
 
-Pendiente: canal de datos real para carátulas, letras y carpetas; firma para actualizar Música BT original. No se ha implementado conexión SPP nueva.
+Pendiente: comprobar AVRCP 1.6 y recepción de carátulas; si no basta, probar BLE cliente o SPP y una APK auxiliar en el móvil con la API oficial de Poweramp (https://github.com/maxmpz/powerampapi). Firma para actualizar Música BT original. No se ha implementado conexión SPP nueva.
 
 ## Compilación y publicaciones
 - GitHub Actions bajo demanda: Run workflow o cambio explícito de `.ci/build-request.txt` en main. Agrupar cambios antes de compilar.
