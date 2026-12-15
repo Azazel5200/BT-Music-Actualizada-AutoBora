@@ -23,6 +23,7 @@ public final class MainActivity extends Activity {
     private ProgressBar progress;
     private LinearLayout playerPanel, diagnostics;
     private boolean playing, connected;
+    private String lastTrack="";
     private long positionMs=-1, durationMs=-1, sampleAt;
     private final Handler ui = new Handler(Looper.getMainLooper());
     private BluetoothProbe probe;
@@ -48,7 +49,7 @@ public final class MainActivity extends Activity {
                 case 6:
                     String title=data.readString(), artist=data.readString(), album=data.readString(), position=data.readString(), duration=data.readString();
                     runOnUiThread(()->{if(active) updateTrack(title,artist,album,position,duration);});
-                    log("Metadatos recibidos: "+title+" | "+artist+" | "+album+" | "+position+" / "+duration);
+                    
                     break;
                 case 7: log("Evento volumen: "+data.readInt()); break;
                 case 8: log("Respuesta lista: "+data.readInt()+", "+data.readInt()+", "+data.readInt()+" | "+data.readString()+" | "+data.readString()); break;
@@ -82,7 +83,7 @@ public final class MainActivity extends Activity {
         LinearLayout root=new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL);
         int p=dp(12); root.setPadding(p,p,p,p); root.setBackgroundColor(0xff121416); setContentView(root);
         LinearLayout top=new LinearLayout(this); top.setGravity(Gravity.CENTER_VERTICAL); root.addView(top);
-        TextView heading=text("Música BT  |  0.3",20,0xffeeeeee); heading.setTypeface(null,Typeface.BOLD);
+        TextView heading=text("Música BT  |  0.3.1",20,0xffeeeeee); heading.setTypeface(null,Typeface.BOLD);
         top.addView(heading,new LinearLayout.LayoutParams(0,-2,1));
         stateText=text("Desconectado",14,0xffb5b5b5); top.addView(stateText);
         button(top,"Conectar",this::connect); button(top,"Diagnóstico",this::toggleDiagnostics);
@@ -110,7 +111,7 @@ public final class MainActivity extends Activity {
         button(n,"Lista (prueba)",()->submit(b->{call(b,PLAYLIST,null,null,false);log("Lista solicitada; esperar eventos");})); button(n,"Carpetas (prueba)",()->submit(b->{call(b,FOLDERS,null,null,false);log("Carpetas solicitadas; BC03 puede devolver la misma lista");})); button(n,"Copiar",()->{ClipboardManager cm=(ClipboardManager)getSystemService(CLIPBOARD_SERVICE); if(cm!=null)cm.setPrimaryClip(ClipData.newPlainText("Diagnóstico",output.getText()));});
         LinearLayout b=new LinearLayout(this); diagnostics.addView(b);
         probe=new BluetoothProbe(this,this::log);
-        button(b,"Bluetooth Android",()->probe.inspect()); button(b,"Prueba BLE",()->probe.start()); button(b,"Detener BLE",()->probe.stop());
+        button(b,"Bluetooth Android",()->probe.inspect()); button(b,"Buscar BLE",()->probe.start()); button(b,"Detener BLE",()->probe.stop());
         ScrollView scroll=new ScrollView(this); diagnostics.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
         output=text("",14,0xffdddddd); output.setTextIsSelectable(true); scroll.addView(output);
         log("Usar estacionado. BLE es una prueba temporal, sin Wi-Fi ni datos personales. No cambia el firmware.");
@@ -125,6 +126,7 @@ public final class MainActivity extends Activity {
     private long parseTime(String value){try{long t=Long.parseLong(value);return t>=0&&t<=604800000L?t:-1;}catch(Exception e){return -1;}}
     private void updateTrack(String title,String artist,String album,String pos,String dur){
         titleText.setText(title==null||title.isEmpty()?"Sin título":title);artistText.setText(artist==null?"—":artist);albumText.setText(album==null?"—":album);
+        String track=String.valueOf(title)+" | "+artist+" | "+album; if(!track.equals(lastTrack)){lastTrack=track;log("Canción: "+track);}
         positionMs=parseTime(pos);durationMs=parseTime(dur);sampleAt=SystemClock.elapsedRealtime();drawProgress();
     }
     private long displayPosition(){if(positionMs<0)return -1;long p=positionMs+(playing&&connected?Math.min(5000L,Math.max(0L,SystemClock.elapsedRealtime()-sampleAt)):0L);return durationMs>0?Math.min(p,durationMs):p;}
@@ -171,5 +173,5 @@ public final class MainActivity extends Activity {
             runOnUiThread(()->{if(bound){unbindService(connection);bound=false;}log("Desvinculado");});
         });
     }
-    @Override protected void onDestroy(){active=false; ui.removeCallbacks(ticker); if(probe!=null)probe.stop(); remote=null; worker.execute(()->{IBinder r=registered;registered=null;if(r!=null)try{call(r,UNREGISTER,null,callback,false);}catch(Exception ignored){} });if(bound){unbindService(connection);bound=false;}worker.shutdown();super.onDestroy();}
+    @Override protected void onDestroy(){active=false; ui.removeCallbacks(ticker); if(probe!=null)probe.close(); remote=null; worker.execute(()->{IBinder r=registered;registered=null;if(r!=null)try{call(r,UNREGISTER,null,callback,false);}catch(Exception ignored){} });if(bound){unbindService(connection);bound=false;}worker.shutdown();super.onDestroy();}
 }
