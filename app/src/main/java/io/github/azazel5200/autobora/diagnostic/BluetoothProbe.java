@@ -25,7 +25,8 @@ final class BluetoothProbe {
     private BluetoothGattServer server;
     private BluetoothLeAdvertiser advertiser;
     private boolean running;
-    private final Runnable timeout=()->{stop();log.accept("Prueba BLE finalizada por tiempo (120 s).");};
+    private final Runnable timeout=this::expire;
+    private void expire(){stop();log.accept("Prueba BLE finalizada por tiempo (120 s).");}
     BluetoothProbe(Activity a,Consumer<String> l){activity=a;log=l;}
     private BluetoothManager manager(){return activity.getSystemService(BluetoothManager.class);}
     private BluetoothAdapter adapter(){BluetoothManager m=manager();return m==null?null:m.getAdapter();}
