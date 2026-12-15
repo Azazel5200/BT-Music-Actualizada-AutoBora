@@ -10,7 +10,9 @@ Actualización de Música BT del Volkswagen Bora. Desarrolladores: Azazel5200 & 
 ## Estado actual: 0.1 Pre-Alpha
 Diagnóstico temporal de BC03: inspección de paquetes, conexión Binder bajo demanda y lectura del descriptor. No envía comandos musicales ni modifica el firmware.
 
-Pendiente: primera compilación, prueba física, acceso a BC03 y compatibilidad de firma para actualizar Música BT.
+Validado en el Bora (14/12/2026): compilación y lint exitosos, instalación, Android API 33, ABI armeabi-v7a/armeabi, BC03 1.3.9, Música BT 1.0. Servicio exportado y habilitado sin permiso declarado; conexión Binder establecida y descriptor `com.bt.BTFeature` confirmado sin root.
+
+Pendiente: validar métodos de consulta y control musical, controlador activo, canal de datos y compatibilidad de firma para actualizar Música BT. Siguiente fase: 0.2, consultas de metadatos y controles básicos tras verificar las firmas de métodos y códigos de transacción.
 
 ## Compilación y publicaciones
 - GitHub Actions bajo demanda: Run workflow o cambio explícito de `.ci/build-request.txt` en main. Agrupar cambios antes de compilar.
