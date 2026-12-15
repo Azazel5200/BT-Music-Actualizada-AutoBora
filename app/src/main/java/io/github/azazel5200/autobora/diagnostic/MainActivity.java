@@ -84,7 +84,7 @@ public final class MainActivity extends Activity {
         LinearLayout root=new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL);
         int p=dp(12); root.setPadding(p,p,p,p); root.setBackgroundColor(0xff121416); setContentView(root);
         LinearLayout top=new LinearLayout(this); top.setGravity(Gravity.CENTER_VERTICAL); root.addView(top);
-        TextView heading=text("Música BT  |  0.4",20,0xffeeeeee); heading.setTypeface(null,Typeface.BOLD);
+        TextView heading=text("Música BT  |  0.4.1",20,0xffeeeeee); heading.setTypeface(null,Typeface.BOLD);
         top.addView(heading,new LinearLayout.LayoutParams(0,-2,1));
         stateText=text("Desconectado",14,0xffb5b5b5); top.addView(stateText);
         button(top,"Conectar",this::connect); button(top,"Diagnóstico",this::toggleDiagnostics);
@@ -112,7 +112,7 @@ public final class MainActivity extends Activity {
         button(n,"Lista (prueba)",()->submit(b->{call(b,PLAYLIST,null,null,false);log("Lista solicitada; esperar eventos");})); button(n,"Carpetas (prueba)",()->submit(b->{call(b,FOLDERS,null,null,false);log("Carpetas solicitadas; BC03 puede devolver la misma lista");})); button(n,"Copiar",()->{ClipboardManager cm=(ClipboardManager)getSystemService(CLIPBOARD_SERVICE); if(cm!=null)cm.setPrimaryClip(ClipData.newPlainText("Diagnóstico",output.getText()));});
         LinearLayout b=new LinearLayout(this); diagnostics.addView(b);
         probe=new BluetoothProbe(this,this::log);
-        button(b,"Bluetooth Android",()->probe.inspect());
+        button(b,"Identidad BT",()->{probe.inspect(); if(compatible)submit(this::readIdentity);});
         spp=new SppProbe(this,this::log);
         button(b,"Escuchar SPP",()->spp.listen()); button(b,"Conectar SPP",()->spp.choose()); button(b,"Detener SPP",()->spp.stop());
         ScrollView scroll=new ScrollView(this); diagnostics.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
@@ -163,6 +163,44 @@ public final class MainActivity extends Activity {
             if(!b.transact(code,data,reply,0))throw new RemoteException("Transacción no disponible: "+code);
             reply.readException(); return result && reply.readInt()!=0;
         } finally { reply.recycle(); data.recycle(); }
+    }
+    private Parcel identityReply(IBinder binder,int code) throws RemoteException {
+        Parcel request=Parcel.obtain(), reply=Parcel.obtain();
+        boolean success=false;
+        try {
+            request.writeInterfaceToken(FEATURE);
+            if(!binder.transact(code,request,reply,0))throw new RemoteException("Consulta no disponible: "+code);
+            reply.readException(); success=true; return reply;
+        } finally { request.recycle(); if(!success)reply.recycle(); }
+    }
+    private String addressSuffix(String value){
+        if(value==null||!android.bluetooth.BluetoothAdapter.checkBluetoothAddress(value.toUpperCase(Locale.ROOT)))return "no disponible";
+        return "XX:XX:XX:"+value.substring(9).toUpperCase(Locale.ROOT);
+    }
+    @android.annotation.SuppressLint("MissingPermission")
+    private void readIdentity(IBinder b) throws RemoteException {
+        Parcel reply=identityReply(b,87);
+        try {log("BC03 módulo (valor original): "+reply.readInt());} finally {reply.recycle();}
+        reply=identityReply(b,21);
+        try {log("BC03 dirección local: "+addressSuffix(reply.readString()));} finally {reply.recycle();}
+        String address;
+        boolean paired;
+        reply=identityReply(b,39);
+        try {
+            if(reply.readInt()==0){log("BC03 no devuelve dispositivo conectado.");return;}
+            address=reply.readString();reply.readString();reply.readInt();reply.readInt();paired=reply.readInt()!=0;
+            log("BC03 remoto: "+addressSuffix(address)+" | vinculado="+paired);
+        } finally {reply.recycle();}
+        if(Build.VERSION.SDK_INT>=31&&checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT)!=PackageManager.PERMISSION_GRANTED){log("Conceder permiso Bluetooth y repetir Identidad BT.");return;}
+        try{
+            android.bluetooth.BluetoothManager manager=getSystemService(android.bluetooth.BluetoothManager.class);
+            android.bluetooth.BluetoothAdapter adapter=manager==null?null:manager.getAdapter();
+            if(adapter==null||address==null||!android.bluetooth.BluetoothAdapter.checkBluetoothAddress(address.toUpperCase(Locale.ROOT))){log("No se puede comparar la identidad con Android.");return;}
+            boolean found=false;
+            for(android.bluetooth.BluetoothDevice dev:adapter.getBondedDevices())if(address.equalsIgnoreCase(dev.getAddress())){found=true;break;}
+            int state=adapter.getRemoteDevice(address.toUpperCase(Locale.ROOT)).getBondState();
+            log("Remoto BC03 en lista Android="+found+" | estado vínculo Android="+state+" (10=no, 11=proceso, 12=vinculado)");
+        }catch(RuntimeException e){log("Comparación Android: "+e.getClass().getSimpleName());}
     }
     private void readStatus(IBinder b) throws RemoteException {
         boolean a=call(b,A2DP,null,null,true), v=call(b,AVRCP,null,null,true), p=call(b,PLAYING,null,null,true), sp=call(b,SPP,null,null,true); log("A2DP="+a+" | AVRCP="+v+" | Reproduciendo="+p+" | SPP conectado="+sp); runOnUiThread(()->{if(active&&remote==b)setPlaying(p);});
