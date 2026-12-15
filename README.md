@@ -7,7 +7,7 @@ Actualización de Música BT del Volkswagen Bora. Desarrolladores: Azazel5200 & 
 - Bluetooth sin Wi-Fi ni root.
 - Un único reproductor definitivo, conservando las funciones originales.
 
-## Estado actual: 0.4 Pre-Alpha
+## Estado actual: 0.4.1 Pre-Alpha
 Diagnóstico temporal de BC03: conexión Binder, estados A2DP/AVRCP/SPP, metadatos mediante eventos, controles de reproducción y solicitudes experimentales de lista y carpetas. Solo BC03 1.3.9; no modifica firmware.
 
 Validado en el Bora (14/12/2026): compilación y lint exitosos, instalación, Android API 33, ABI armeabi-v7a/armeabi, BC03 1.3.9, Música BT 1.0. Servicio exportado y habilitado sin permiso declarado; conexión Binder establecida y descriptor `com.bt.BTFeature` confirmado sin root.
@@ -19,6 +19,8 @@ Validado en el Bora (14/12/2026): compilación y lint exitosos, instalación, An
 0.3.1: compilación y lint exitosos tras corregir permisos heredados. Prueba física: escaneo BLE rechazado con código 2 (registro de aplicación fallido); no se observa nuevo cierre. Adaptador activo, 3 dispositivos vinculados, publicidad múltiple no disponible. BC03 continúa entregando metadatos y controles; listas/carpetas sin resultados útiles. Se pospone BLE.
 
 0.4: compilación y lint exitosos. Prueba física del autoradio: servidor RFCOMM falla con IOException Error: -1; cliente aborta por comprobación local de vínculo (Dispositivo no vinculado), antes de abrir socket. Android informa tres dispositivos vinculados; BC03 conserva A2DP y controles. Teléfono (Android API 37, arm64-v8a): servidor RFCOMM seguro abierto correctamente, cliente falla con IOException read failed / ret -1; no se confirma canal RFCOMM. BC03 propietario: revisión DEX confirma que SppConnect delega a HdLinkManager.sppConnect, que devuelve true sin iniciar conexión. No usar ese retorno como evidencia de enlace. No cambiar emparejamientos ni firmware todavía. Próximo paso: distinguir identidad/estado de vínculo de BC03 frente al adaptador Android mediante consultas de solo lectura verificadas en DEX: getBtModule (87), getLocalDeviceAddress (21), getConnectDevice (39). No repetir conexión RFCOMM hasta identificar la causa.
+
+0.4.1: consulta de identidad BT de solo lectura. En el autoradio, Diagnóstico > Identidad BT, con el teléfono reproduciendo; conceder permiso de dispositivos cercanos y repetir si procede. Registra módulo BC03, sufijos de dirección local/remota y estado del vínculo Android del remoto. No iniciar nuevas conexiones SPP. Pendiente de compilación y prueba física.
 
 Pendiente: canal de datos, integración con API Poweramp (https://github.com/maxmpz/powerampapi), carátulas, navegación y firma para actualizar Música BT original.
 
