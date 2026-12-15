@@ -1,21 +1,26 @@
 # BT-Music-Actualizada-AutoBora
 
-Mejora experimental de Música BT para el autoradio Android del Volkswagen Bora. Azazel5200 & Nexo.
+Actualización de Música BT del Volkswagen Bora. Desarrolladores: Azazel5200 & Nexo.
 
-## Objetivos
-- Mantener audio por Bluetooth, sin Wi-Fi ni root.
-- Integración con Poweramp: carátulas, navegación por carpetas, progreso y letras (solo estacionado).
-- Conservar un único reproductor definitivo y las funciones originales.
-- Validar firma compatible antes de intentar actualizar la APK del sistema.
+## Objetivo
+- Carátulas, progreso, carpetas e integración con Poweramp; letras solo con el vehículo estacionado.
+- Bluetooth sin Wi-Fi ni root.
+- Un único reproductor definitivo, conservando las funciones originales.
 
-## Fase 0.1: diagnóstico temporal
-APK independiente que inspecciona los paquetes del reproductor y BC03, comprueba la información pública del servicio y, por acción del usuario, solicita conexión Binder y consulta su descriptor. No envía comandos propietarios ni modifica firmware. Usar estacionado. Copiar resultados y desinstalar después de las pruebas.
+## Estado actual: 0.1 Pre-Alpha
+Diagnóstico temporal de BC03: inspección de paquetes, conexión Binder bajo demanda y lectura del descriptor. No envía comandos musicales ni modifica el firmware.
 
-## Compilaciones
-GitHub Actions se ejecutará manualmente para evitar compilaciones redundantes. Java 17, Gradle 8.9, AGP 8.7.3 y SDK 35. Runner Linux, caché Gradle, APK de depuración con retención breve. Desde Actions se puede descargar el artefacto tras una ejecución exitosa.
+Pendiente: primera compilación, prueba física, acceso a BC03 y compatibilidad de firma para actualizar Música BT.
 
-## Estado
-Pre-alpha. Acceso al servicio, compatibilidad de firma y funciones avanzadas pendientes de pruebas físicas. No es una actualización del sistema ni una APK final.
+## Compilación y publicaciones
+- GitHub Actions bajo demanda; agrupar cambios antes de compilar.
+- Java 17, Gradle 8.9, AGP 8.7.3, SDK 35, Linux y caché Gradle.
+- APK de prueba: solo en Actions, con eliminación automática del artefacto a los 7 días. No crear releases de pruebas.
+- APK estable: publicar únicamente tras validación física; conservar en Releases solo la última versión estable de cada componente. Retirar la anterior después de verificar su reemplazo.
+- No borrar el historial Git. Los registros de ejecución tienen una retención independiente de los artefactos.
+
+## Documentación
+Mantener este README en español, breve y actualizado: objetivo, versión vigente, instalación, cambios relevantes y limitaciones comprobadas. No duplicar informes de pruebas ni conservar instrucciones obsoletas.
 
 ## Repositorio público
-Solo código propio y documentación. No incluir APK originales, firmware, código descompilado, claves, registros privados ni información personal. Licencia pendiente de aprobación.
+Solo código propio y documentación. Excluir APK originales, firmware, código descompilado, claves, registros privados e información personal. Licencia pendiente de aprobación.
