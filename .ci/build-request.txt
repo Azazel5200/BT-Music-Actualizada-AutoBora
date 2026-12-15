@@ -1,1 +1,1 @@
-0.2-prealpha | Consultas y controles musicales BC03
+0.3-prealpha | Interfaz musical y prueba BLE GATT
