@@ -7,7 +7,7 @@ Actualización de Música BT del Volkswagen Bora. Desarrolladores: Azazel5200 & 
 - Bluetooth sin Wi-Fi ni root.
 - Un único reproductor definitivo, conservando las funciones originales.
 
-## Estado actual: 0.3.1 Pre-Alpha
+## Estado actual: 0.4 Pre-Alpha
 Diagnóstico temporal de BC03: conexión Binder, estados A2DP/AVRCP/SPP, metadatos mediante eventos, controles de reproducción y solicitudes experimentales de lista y carpetas. Solo BC03 1.3.9; no modifica firmware.
 
 Validado en el Bora (14/12/2026): compilación y lint exitosos, instalación, Android API 33, ABI armeabi-v7a/armeabi, BC03 1.3.9, Música BT 1.0. Servicio exportado y habilitado sin permiso declarado; conexión Binder establecida y descriptor `com.bt.BTFeature` confirmado sin root.
@@ -16,9 +16,11 @@ Validado en el Bora (14/12/2026): compilación y lint exitosos, instalación, An
 
 0.3: compilada; BC03, metadatos y cambios de canción confirmados. Android declara Bluetooth clásico y BLE; adaptador activo, publicidad múltiple no disponible. La apertura del servidor GATT devolvió null y el usuario reportó bloqueo al probar BLE. Listas/carpetas sin datos útiles.
 
-0.3.1: retira el servidor GATT del autoradio. Prueba de búsqueda BLE cliente de 12 s en hilo separado, sin emparejar ni modificar el estado del adaptador; registra recuento de anuncios y errores, no identidades. Reduce mensajes musicales repetitivos y consulta motivos de cierre propios si Android los conserva. Probar estacionado: Diagnóstico > Bluetooth Android; luego Buscar BLE (conceder permisos y repetir si corresponde). No requiere otra aplicación para probar detección general. Primera compilación rechazada por lint (permisos de ubicación heredados); corregida la declaración, pendiente de nueva compilación y validación física. Si falla la firma debug, desinstalar solo el diagnóstico anterior.
+0.3.1: compilación y lint exitosos tras corregir permisos heredados. Prueba física: escaneo BLE rechazado con código 2 (registro de aplicación fallido); no se observa nuevo cierre. Adaptador activo, 3 dispositivos vinculados, publicidad múltiple no disponible. BC03 continúa entregando metadatos y controles; listas/carpetas sin resultados útiles. Se pospone BLE.
 
-Pendiente: comprobar AVRCP 1.6 y recepción de carátulas; si no basta, probar BLE cliente o SPP y una APK auxiliar en el móvil con la API oficial de Poweramp (https://github.com/maxmpz/powerampapi). Firma para actualizar Música BT original. No se ha implementado conexión SPP nueva.
+0.4: prueba RFCOMM segura con la misma APK en ambos equipos. Con el Bora estacionado y el audio Bluetooth activo, abrir Diagnóstico en ambos. En el móvil pulsar Escuchar SPP; cuando indique servidor listo, en el autoradio pulsar Conectar SPP y elegir el móvil entre los dispositivos vinculados. Conceder permiso Bluetooth y repetir si procede. Tiempo límite 40 s; intercambio PING/PONG fijo, sin datos musicales, sin Wi-Fi, sin cambiar emparejamientos. No prueba todavía el SPP propietario de BC03. Si la firma debug impide actualizar, desinstalar solo el diagnóstico anterior. Pendiente de compilación y validación física.
+
+Pendiente: canal de datos, integración con API Poweramp (https://github.com/maxmpz/powerampapi), carátulas, navegación y firma para actualizar Música BT original.
 
 ## Compilación y publicaciones
 - GitHub Actions bajo demanda: Run workflow o cambio explícito de `.ci/build-request.txt` en main. Agrupar cambios antes de compilar.
