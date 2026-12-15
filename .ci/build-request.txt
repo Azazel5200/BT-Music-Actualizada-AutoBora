@@ -1,1 +1,1 @@
-0.4-prealpha | Prueba RFCOMM segura entre autoradio y móvil
+0.4.1-prealpha | Identidad BC03 y comparación de vínculo Android
