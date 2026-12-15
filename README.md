@@ -13,7 +13,7 @@ Diagnóstico temporal de BC03: inspección de paquetes, conexión Binder bajo de
 Pendiente: primera compilación, prueba física, acceso a BC03 y compatibilidad de firma para actualizar Música BT.
 
 ## Compilación y publicaciones
-- GitHub Actions bajo demanda; agrupar cambios antes de compilar.
+- GitHub Actions bajo demanda: Run workflow o cambio explícito de `.ci/build-request.txt` en main. Agrupar cambios antes de compilar.
 - Java 17, Gradle 8.9, AGP 8.7.3, SDK 35, Linux y caché Gradle.
 - APK de prueba: solo en Actions, con eliminación automática del artefacto a los 7 días. No crear releases de pruebas.
 - APK estable: publicar únicamente tras validación física; conservar en Releases solo la última versión estable de cada componente. Retirar la anterior después de verificar su reemplazo.
